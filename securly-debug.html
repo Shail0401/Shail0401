@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Securly MIME Type Debug</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .test-result {
+            margin: 10px 0;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        .info { background-color: #d1ecf1; border-color: #bee5eb; }
+        pre {
+            background: #f4f4f4;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>Securly jQuery Loading Debug Tool</h1>
+    
+    <div id="results">
+        <h2>Test Results:</h2>
+    </div>
+
+    <h2>Workarounds to Try:</h2>
+    <div class="test-result info">
+        <h3>Option 1: Use Alternative jQuery CDN</h3>
+        <pre>&lt;script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"&gt;&lt;/script&gt;</pre>
+        <button onclick="loadAlternativeJQuery()">Test Alternative CDN</button>
+        <div id="alt-jquery-result"></div>
+    </div>
+
+    <div class="test-result info">
+        <h3>Option 2: Inline jQuery Fallback</h3>
+        <pre>
+&lt;script&gt;
+    // Check if jQuery loaded, if not, load from alternative source
+    if (typeof jQuery === 'undefined') {
+        var script = document.createElement('script');
+        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js';
+        script.onload = function() {
+            console.log('jQuery loaded from fallback');
+            // Initialize Bootstrap after jQuery loads
+            loadBootstrap();
+        };
+        document.head.appendChild(script);
+    }
+&lt;/script&gt;
+        </pre>
+    </div>
+
+    <div class="test-result info">
+        <h3>Option 3: Check Response Headers</h3>
+        <button onclick="checkHeaders()">Check jQuery Headers</button>
+        <div id="headers-result"></div>
+    </div>
+
+    <script>
+        // Log initial page info
+        function logResult(message, type = 'info') {
+            const resultsDiv = document.getElementById('results');
+            const resultDiv = document.createElement('div');
+            resultDiv.className = `test-result ${type}`;
+            resultDiv.innerHTML = message;
+            resultsDiv.appendChild(resultDiv);
+        }
+
+        // Check current jQuery status
+        if (typeof jQuery !== 'undefined') {
+            logResult('✅ jQuery is loaded! Version: ' + jQuery.fn.jquery, 'success');
+        } else if (typeof $ !== 'undefined') {
+            logResult('✅ $ is defined (jQuery alias available)', 'success');
+        } else {
+            logResult('❌ jQuery is NOT loaded - $ is undefined', 'error');
+        }
+
+        // Parse URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const params = {};
+        for (const [key, value] of urlParams) {
+            params[key] = value;
+        }
+        
+        logResult('<strong>URL Parameters:</strong><pre>' + JSON.stringify(params, null, 2) + '</pre>', 'info');
+
+        // Function to test alternative jQuery loading
+        function loadAlternativeJQuery() {
+            const resultDiv = document.getElementById('alt-jquery-result');
+            resultDiv.innerHTML = 'Loading jQuery from Google CDN...';
+            
+            const script = document.createElement('script');
+            script.src = 'https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js';
+            script.onload = function() {
+                resultDiv.innerHTML = '<span style="color: green;">✅ jQuery loaded successfully from Google CDN! Version: ' + jQuery.fn.jquery + '</span>';
+                
+                // Now try loading Bootstrap
+                const bootstrapScript = document.createElement('script');
+                bootstrapScript.src = 'https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js';
+                bootstrapScript.onload = function() {
+                    resultDiv.innerHTML += '<br><span style="color: green;">✅ Bootstrap loaded successfully!</span>';
+                };
+                bootstrapScript.onerror = function() {
+                    resultDiv.innerHTML += '<br><span style="color: red;">❌ Bootstrap failed to load</span>';
+                };
+                document.head.appendChild(bootstrapScript);
+            };
+            script.onerror = function() {
+                resultDiv.innerHTML = '<span style="color: red;">❌ Failed to load jQuery from Google CDN</span>';
+            };
+            document.head.appendChild(script);
+        }
+
+        // Function to check headers
+        async function checkHeaders() {
+            const resultDiv = document.getElementById('headers-result');
+            resultDiv.innerHTML = 'Checking headers...';
+            
+            const jqueryUrl = 'https://rtqa4www.securly.com/js/vendor/jquery-1.11.0.min.js';
+            
+            try {
+                const response = await fetch(jqueryUrl, {
+                    method: 'HEAD',
+                    mode: 'no-cors' // This might be needed for cross-origin requests
+                });
+                
+                // Note: With no-cors, we can't read headers, but we can check if request succeeded
+                resultDiv.innerHTML = '<strong>Request completed</strong><br>';
+                resultDiv.innerHTML += 'Note: Due to CORS, we cannot read the actual headers from this domain.<br>';
+                resultDiv.innerHTML += 'To properly debug, you need to:<br>';
+                resultDiv.innerHTML += '1. Check Network tab in DevTools<br>';
+                resultDiv.innerHTML += '2. Look for Content-Type header on jquery-1.11.0.min.js<br>';
+                resultDiv.innerHTML += '3. It should be "application/javascript" or "text/javascript", not "text/html"';
+            } catch (error) {
+                resultDiv.innerHTML = '<span style="color: red;">Error checking headers: ' + error.message + '</span>';
+            }
+        }
+
+        // Log Bootstrap status
+        if (typeof bootstrap !== 'undefined') {
+            logResult('✅ Bootstrap is loaded!', 'success');
+        } else {
+            logResult('❌ Bootstrap is NOT loaded', 'error');
+        }
+    </script>
+</body>
+</html>
